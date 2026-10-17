@@ -7,28 +7,6 @@ also provided.
 
 ---
 
-## Installation
-
-### System Requirements
-
-The library requires a C99-compatible compiler and `libpq-dev`. The executable 
-additionally requires `build-essential`, `pkg-config`, and `clang`.
-
-```bash
-sudo apt install libpq-dev build-essential pkg-config clang
-```
-
-### Build from Source
-
-Target specific architectures using `ARCH` and the corresponding LLVM target 
-triple (e.g., x86_64-linux-gnu, arm-linux-gnueabihf, aarch64-linux-gnu):
-
-```bash
-make ARCH=arm      # ARM-hf (e.g., Raspberry Pi 32-bit)
-make ARCH=aarch64  # AArch64 (e.g., Raspberry Pi 5, Jetson)
-make ARCH=x86_64   # x86_64
-```
-
 ## JSON-to-PostgreSQL Types
 
 | JSON value | PostgreSQL type |
@@ -108,6 +86,28 @@ Call `json2db_new()` after connecting and before the first `json2db_add()`.
 - Timestamps must be valid PostgreSQL `TIMESTAMPTZ` values (e.g., `YYYY-MM-DD HH:MM:SS±HH:MM`).
 - The syntax check does not validate JSON. PostgreSQL validates the payload on insert.
 - `_json2db_syntaxcheck()` is an internal helper, not a substitute for a JSON parser.
+
+## Installation: Executable and Python 3 bindings
+
+### System Requirements
+
+The library requires a C99-compatible compiler and `libpq-dev`. The executable 
+additionally requires `build-essential`, `pkg-config`, and `clang`.
+
+```bash
+sudo apt install libpq-dev build-essential pkg-config clang
+```
+
+### Build from Source
+
+Target specific architectures using `ARCH` and the corresponding LLVM target 
+triple (e.g., x86_64-linux-gnu, arm-linux-gnueabihf, aarch64-linux-gnu):
+
+```bash
+make ARCH=arm      # ARM-hf (e.g., Raspberry Pi 32-bit)
+make ARCH=aarch64  # AArch64 (e.g., Raspberry Pi 5, Jetson)
+make ARCH=x86_64   # x86_64
+```
 
 ## Usage: Executable
 
