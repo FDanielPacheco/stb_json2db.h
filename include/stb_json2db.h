@@ -12,37 +12,44 @@
  * sibdb 
  * Copyright (C) 2026 Fábio D. Pacheco 
  *
- * This library is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Lesser General Public
- * License as published by the Free Software Foundation; either
- * version 2.1 of the License, or (at your option) any later version.
+ * Permission is hereby granted, free of charge, to any person obtaining a 
+ * copy of this software and associated documentation files (the “Software”), 
+ * to deal in the Software without restriction, including without limitation 
+ * the rights to use, copy, modify, merge, publish, distribute, sublicense, 
+ * and/or sell copies of the Software, and to permit persons to whom the 
+ * Software is furnished to do so, subject to the following conditions:
  *
- * This library is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * Lesser General Public License for more details.
+ * The above copyright notice and this permission notice shall be included 
+ * in all copies or substantial portions of the Software.
  *
- * You should have received a copy of the GNU Lesser General Public
- * License along with this library; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301
- * USA
+ * THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS 
+ * OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL 
+ * THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN 
+ * THE SOFTWARE.
  * 
  */
 
 #ifndef STB_JSON2SQL_H
 #define STB_JSON2SQL_H
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <errno.h>
 #include <postgresql/libpq-fe.h>
 
-#ifdef __cplusplus
-extern "C" {
+#ifndef STBIDEF
+        #define STBIDEF
 #endif
 
 struct pgctx {
         PGconn *conn;
 };
 
-int
+STBIDEF int
 json2db_init(
         struct pgctx *ctx,
         const char *host,
@@ -52,17 +59,17 @@ json2db_init(
         const char *pswd
 );
 
-int 
+STBIDEF int 
 json2db_deinit(
         struct pgctx *ctx
 );
 
-int
+STBIDEF int
 json2db_new(
         struct pgctx *ctx
 );
 
-int
+STBIDEF int
 json2db_add(
         struct pgctx *ctx,
         const char   *tabname,
@@ -70,28 +77,20 @@ json2db_add(
         const char   *json
 );
 
-int 
+STBIDEF int 
 json2db_clean(
         struct pgctx *ctx,
         const char   *tabname
 );
 
-int 
+STBIDEF int 
 _json2db_syntaxcheck(
         const char *json
 );
 
-#ifdef __cplusplus
-}
-#endif
-
+#endif // STB_JSON2DB_H
 
 #ifdef STB_JSON2DB_IMPLEMENTATION
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <errno.h>
 
 #define _TEMPL_FUNC \
         "CREATE OR REPLACE FUNCTION json2db(tabname TEXT, received_at TIMESTAMPTZ, payload JSONB) "\
@@ -132,7 +131,7 @@ _json2db_syntaxcheck(
 #define _TEMPL_CLEAR \
         "TRUNCATE TABLE %s RESTART IDENTITY"
 
-int
+STBIDEF int
 json2db_init(
         struct pgctx *ctx,
         const char *host,
@@ -161,7 +160,7 @@ cleanup:
         return err;
 }
 
-int 
+STBIDEF int 
 _json2db_syntaxcheck(
         const char *json
 ) {
@@ -178,7 +177,7 @@ _json2db_syntaxcheck(
         return 0;
 }
 
-int
+STBIDEF int
 json2db_new(
         struct pgctx *ctx
 ) {
@@ -198,7 +197,7 @@ cleanup:
         return err;
 }
 
-int 
+STBIDEF int 
 json2db_clean(
         struct pgctx *ctx,
         const char   *tabname
@@ -226,7 +225,7 @@ cleanup:
         return err;
 }
 
-int
+STBIDEF int
 json2db_add(
         struct pgctx *ctx,
         const char   *tabname,
@@ -258,7 +257,7 @@ cleanup:
         return err;
 }
 
-int 
+STBIDEF int 
 json2db_deinit(
         struct pgctx *ctx
 ) {
@@ -269,6 +268,4 @@ json2db_deinit(
         return 0;
 }
 
-#endif
-
-#endif
+#endif // STB_JSON2DB_IMPLEMENTATION

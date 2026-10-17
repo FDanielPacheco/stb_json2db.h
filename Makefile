@@ -4,7 +4,7 @@ MAJOR    = 0
 MINOR    = 1
 RELEASE  = 0
 VERSION  = $(MAJOR).$(MINOR).$(RELEASE)
-BRIEF    = "sim760x enable and telemetry"
+BRIEF    = "Wrapper to save JSON objects in PostgreSQL"
 
 # --- Toolchain Discovery ---
 CC      = clang
