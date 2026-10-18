@@ -34,8 +34,8 @@
 
 #define PRGNAME "json2dbcli"
 
-#define STBLOG_IMPLEMENTATION
-#include "stblog.h"
+#define STB_LOG_IMPLEMENTATION
+#include "stb_log.h"
 #define STB_JSON2DB_IMPLEMENTATION
 #include "stb_json2db.h"
 
