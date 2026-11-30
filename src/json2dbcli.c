@@ -123,7 +123,15 @@ main(
                         goto cleanup;
                 }
         }
+        /* Fail on unknown commands, instead of doing nothing and exiting 0. */
+        else {
+                err = -EINVAL;
+                LOG_ERRNO(0, PRGNAME, err, LOG_WARN, "Unknown command: %s\n%s", op, HELP_MSG);
+                goto cleanup;
+        }
         err = EXIT_SUCCESS;
 cleanup:
-        return json2db_deinit(&ctx);
+        /* Return the real error, because json2db_deinit() always returns 0. */
+        json2db_deinit(&ctx);
+        return -err;
 }
