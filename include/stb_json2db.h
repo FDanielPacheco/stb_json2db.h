@@ -101,11 +101,17 @@ _json2db_syntaxcheck(
         "        col_type TEXT; "\
         "        col_names TEXT; "\
         "BEGIN "\
+        /* Ignore null values, so a first null does not create the column as TEXT. */ \
+        "        payload := jsonb_strip_nulls(payload); "\
         "        EXECUTE format( "\
         "                'CREATE TABLE IF NOT EXISTS %I (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, received_at TIMESTAMPTZ)',  "\
         "                tabname "\
         "        ); "\
-        "        FOR key_name, key_value IN SELECT * FROM jsonb_each(payload) LOOP "\
+        /* Only add columns that do not exist yet, to avoid locking the table on every insert. */ \
+        "        FOR key_name, key_value IN SELECT key, value FROM jsonb_each(payload) WITH ORDINALITY AS e(key, value, pos) WHERE NOT EXISTS ( "\
+        "                SELECT 1 FROM pg_attribute WHERE attrelid = format('%I', tabname)::regclass "\
+        "                AND attname = key::name AND attnum > 0 AND NOT attisdropped "\
+        "        ) ORDER BY pos LOOP "\
         "                col_type := CASE  "\
         "                        WHEN jsonb_typeof(key_value) = 'number' THEN 'NUMERIC' "\
         "                        WHEN jsonb_typeof(key_value) = 'boolean' THEN 'BOOLEAN' "\
@@ -118,6 +124,11 @@ _json2db_syntaxcheck(
         "                ); "\
         "        END LOOP; "\
         "        SELECT string_agg(quote_ident(key), ', ') INTO col_names FROM jsonb_each(payload); "\
+        /* If no values are left, insert only received_at, to avoid invalid SQL. */ \
+        "        IF col_names IS NULL THEN "\
+        "                EXECUTE format('INSERT INTO %I (received_at) VALUES (%L)', tabname, received_at); "\
+        "                RETURN; "\
+        "        END IF; "\
         "        EXECUTE format( "\
         "                'INSERT INTO %I (received_at, %s) SELECT %L::TIMESTAMPTZ, %s FROM jsonb_populate_record(NULL::%I, %L)',  "\
         "                tabname, col_names, received_at, col_names, tabname, payload "\
